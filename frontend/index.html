@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GenAI Text Analyzer</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      max-width: 720px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    h1 { color: #38bdf8; margin-bottom: 6px; }
+    p.sub { color: #94a3b8; margin-top: 0; }
+    textarea {
+      width: 100%;
+      height: 150px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+    button {
+      margin-top: 12px;
+      padding: 12px 24px;
+      font-size: 15px;
+      font-weight: 600;
+      background: #0284c7;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:disabled { background: #475569; cursor: not-allowed; }
+    #outputBox {
+      margin-top: 24px;
+      padding: 16px;
+      border-radius: 8px;
+      background: #1e293b;
+      border-left: 4px solid #38bdf8;
+      white-space: pre-wrap;
+      line-height: 1.6;
+      display: none;
+    }
+    .error { border-left-color: #ef4444 !important; color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <h1>GenAI Text Analyzer</h1>
+  <p class="sub">Powered by FastAPI + Groq LLM Inference</p>
+
+  <textarea id="userInput" placeholder="Paste an article, job description, or notes here..."></textarea>
+  <button id="analyzeBtn" onclick="analyzeText()">Summarize with AI</button>
+
+  <div id="outputBox"></div>
+
+  <script>
+    // Automatically works whether opened on port 8000 (FastAPI) OR port 5500 (Live Server)
+    const API_BASE = window.location.port === "8000" ? "" : "http://127.0.0.1:8000";
+
+    async function analyzeText() {
+      const text = document.getElementById("userInput").value;
+      const btn = document.getElementById("analyzeBtn");
+      const outputBox = document.getElementById("outputBox");
+
+      if (!text.trim()) {
+        alert("Please paste some text first!");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = "Analyzing...";
+      outputBox.style.display = "none";
+      outputBox.classList.remove("error");
+
+      try {
+        const response = await fetch(`${API_BASE}/api/analyze`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: text })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.detail || "Server error occurred");
+        }
+
+        outputBox.innerText = data.summary;
+        outputBox.style.display = "block";
+      } catch (err) {
+        outputBox.innerText = "Error: " + err.message;
+        outputBox.classList.add("error");
+        outputBox.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Summarize with AI";
+      }
+    }
+  </script>
+</body>
+</html>
