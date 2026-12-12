@@ -1,40 +1,20 @@
-import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
-from groq import Groq
-import psycopg
-from psycopg.rows import dict_row
-from pydantic import BaseModel
+from fastapi.staticfiles import StaticFiles
 
-load_dotenv()
+from backend.engine.database import init_db
+from .engine.router import router
 
-DATABASE_URL = os.getenv("DATABASE_URL")
-client = Groq(api_key=os.getenv("GROQ_API_KEY"))
-FRONTEND_PATH = Path(__file__).resolve().parent.parent / "frontend" / "index.html"
-
-
-def get_db_connection():
-    return psycopg.connect(DATABASE_URL, row_factory=dict_row)
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    with get_db_connection() as conn:
-        with conn.cursor() as cur:
-            cur.execute("""
-                CREATE TABLE IF NOT EXISTS history (
-                    id SERIAL PRIMARY KEY,
-                    input_text TEXT NOT NULL,
-                    summary TEXT NOT NULL,
-                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                );
-            """)
-        conn.commit()
+    init_db()
     yield
 
 
@@ -48,47 +28,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
-class AnalyzeRequest(BaseModel):
-    text: str
+app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
+app.include_router(router)
 
 
 @app.get("/")
 async def home():
-    return FileResponse(FRONTEND_PATH)
-
-
-@app.post("/api/analyze")
-async def analyze_text(payload: AnalyzeRequest):
-    if not payload.text.strip():
-        raise HTTPException(status_code=400, detail="Text cannot be empty")
-
-    response = client.chat.completions.create(
-        model="openai/gpt-oss-20b",
-        messages=[
-            {"role": "user", "content": f"Summarize this in 3 crisp bullet points:\n\n{payload.text}"}
-        ],
-    )
-    summary_text = response.choices[0].message.content
-
-    with get_db_connection() as conn:
-        with conn.cursor() as cur:
-            cur.execute(
-                "INSERT INTO history (input_text, summary) VALUES (%s, %s) RETURNING id;",
-                (payload.text, summary_text),
-            )
-            new_id = cur.fetchone()["id"]
-        conn.commit()
-
-    return {"success": True, "id": new_id, "summary": summary_text}
-
-
-@app.get("/api/history")
-async def get_history():
-    with get_db_connection() as conn:
-        with conn.cursor() as cur:
-            cur.execute(
-                "SELECT id, input_text, summary, created_at FROM history ORDER BY id DESC LIMIT 10;"
-            )
-            rows = cur.fetchall()
-    return {"success": True, "history": rows}
+    return FileResponse(FRONTEND_DIR / "index.html")
