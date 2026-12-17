@@ -3,27 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GenAI Text Analyzer</title>
+  <link rel="icon" type="image/png" href="/static/logo.png" />
+
+  <title>NVs QNA</title>
   <link rel="stylesheet" href="/static/index.css" />
-  
-
-
- 
 </head>
 <body>
-  <h1>GenAI Text Analyzer</h1>
+  <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 6px;">
+    <img src="/static/logo.png" alt="Mentor Logo" style="width: 44px; height: 44px; border-radius: 8px; background: #1e293b; padding: 4px;" />
+    <h1 style="margin: 0;">Stage-Aware Student Mentor AI</h1>
+  </div>
+  
   <p class="sub">Powered by FastAPI + Groq LLM Inference</p>
 
-  <textarea id="userInput" placeholder="Paste an article, job description, or notes here..."></textarea>
-  <button id="analyzeBtn" onclick="analyzeText()">Summarize with AI</button>
+  <!-- ADD THIS STAGE SELECTOR ABOVE TEXTAREA -->
+  <select id="stageSelect" style="width: 100%; padding: 10px; margin-bottom: 12px; border-radius: 8px; background: #1e293b; color: #f8fafc; border: 1px solid #334155;">
+    <option value="Class 9-10 (Foundation)">Class 9–10 (Foundation)</option>
+    <option value="1st Year Tier-2/3 CSE" selected>1st Year Tier-2/3 CSE</option>
+    <option value="2nd Year CSE (Off-Campus Prep)">2nd Year CSE (Off-Campus Prep)</option>
+    <option value="Final Year Placement Sprint">Final Year Placement Sprint</option>
+  </select>
 
-  <div id = "history-section" style = "margin-top:2rem;">
-    <div id="outputBox"></div>
-    <h3>Recent Summaries</h3>
-    <div id = "history-list"></div>
+  <textarea id="userInput" placeholder="Describe your current skills, confusion, or goal..."></textarea>
+  <button id="analyzeBtn" onclick="analyzeText()">Get Guidance & Smart Questions</button>
+
+  <!-- MOVED HERE: Keep outputBox OUTSIDE and ABOVE history-section -->
+  <div id="outputBox"></div>
+
+  <div id="history-section" style="margin-top: 2rem;">
+    <h3>Recent Guidance Logs</h3>
+    <div id="history-list"></div>
   </div>
-   
 
   <script src="/static/index.js"></script>
 </body>
+
 </html>

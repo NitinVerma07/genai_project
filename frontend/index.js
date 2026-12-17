@@ -21,7 +21,13 @@ rows.forEach((row) => {
   title.textContent = `#${row.id} — ${row.input_text.slice(0, 60)}...`;
 
   const body = document.createElement("p");
-  body.textContent = row.summary;
+  try {
+    const parsed = JSON.parse(row.summary);
+    body.textContent = parsed.reality_check || row.summary;
+  } catch {
+    body.textContent = row.summary;
+  }
+
 
   card.append(title, body);
   listEl.appendChild(card);
@@ -36,16 +42,17 @@ window.addEventListener("DOMContentLoaded", loadHistory);
 
 async function analyzeText() {
   const text = document.getElementById("userInput").value;
+  const stage = document.getElementById("stageSelect").value; // <-- ADDED: Read selected stage
   const btn = document.getElementById("analyzeBtn");
   const outputBox = document.getElementById("outputBox");
 
   if (!text.trim()) {
-    alert("Please paste some text first!");
+    alert("Please enter your query or background first!");
     return;
   }
 
   btn.disabled = true;
-  btn.innerText = "Analyzing...";
+  btn.innerText = "Generating Roadmap...";
   outputBox.style.display = "none";
   outputBox.classList.remove("error");
 
@@ -53,9 +60,8 @@ async function analyzeText() {
     const response = await fetch(`${API_BASE}/api/analyze`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: text })
+      body: JSON.stringify({ text: text, stage: stage }) // <-- UPDATED: Send stage + text
     });
- 
 
     const data = await response.json();
 
@@ -63,15 +69,47 @@ async function analyzeText() {
       throw new Error(data.detail || "Server error occurred");
     }
 
-    outputBox.innerText = data.summary;
+    // <-- UPDATED: Render the 4 structured guidance sections safely using DOM nodes
+    const g = data.guidance;
+    outputBox.innerHTML = "";
+
+    const addSection = (heading, items) => {
+      const h4 = document.createElement("h4");
+      h4.style.cssText = "color: #38bdf8; margin: 12px 0 6px 0;";
+      h4.textContent = heading;
+      outputBox.appendChild(h4);
+
+      if (Array.isArray(items)) {
+        const ul = document.createElement("ul");
+        ul.style.margin = "0 0 8px 18px";
+        items.forEach((item) => {
+          const li = document.createElement("li");
+          li.textContent = item;
+          ul.appendChild(li);
+        });
+        outputBox.appendChild(ul);
+      } else {
+        const p = document.createElement("p");
+        p.style.margin = "0 0 8px 0";
+        p.textContent = items;
+        outputBox.appendChild(p);
+      }
+    };
+
+    addSection("1. Reality Check", g.reality_check);
+    addSection("2. High-ROI Questions You Should Ask", g.questions_you_should_ask);
+    addSection("3. Immediate Action Plan", g.action_plan);
+    addSection("4. Safe Backup Paths", g.backup_paths);
+
     outputBox.style.display = "block";
+    await loadHistory(); // <-- MOVED HERE: Refresh history only after POST succeeds!
   } catch (err) {
     outputBox.innerText = "Error: " + err.message;
     outputBox.classList.add("error");
     outputBox.style.display = "block";
-    await loadHistory();
   } finally {
     btn.disabled = false;
-    btn.innerText = "Summarize with AI";
+    btn.innerText = "Get Guidance & Smart Questions";
   }
 }
+
