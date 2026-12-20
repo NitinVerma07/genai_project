@@ -4,38 +4,66 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/png" href="/static/logo.png" />
-
   <title>NVs QNA</title>
-  <link rel="stylesheet" href="/static/index.css" />
+  <link rel="stylesheet" href="/static/index.css?v=2" />
+
 </head>
 <body>
-  <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 6px;">
-    <img src="/static/logo.png" alt="Mentor Logo" style="width: 44px; height: 44px; border-radius: 8px; background: #1e293b; padding: 4px;" />
-    <h1 style="margin: 0;">Stage-Aware Student Mentor AI</h1>
+  <!-- Landing Page -->
+  <div id="landingView" class="landing-grid">
+    <blockquote class="quote q-top-left">“You have come this far to not only come this far.”</blockquote>
+    <blockquote class="quote q-top-center">“Don't stop until you make it.”</blockquote>
+    <blockquote class="quote q-top-right">“You are not a failure, just facing a lack of guidance — come with me.”</blockquote>
+
+    <div class="onboarding-card">
+      <img src="/static/logo.png" alt="Mentor Logo" class="landing-logo" />
+      <h2>Stage-Aware Student Mentor AI</h2>
+      <p class="sub">Blunt, stage-specific roadmaps tailored to where you stand.</p>
+
+      <form id="onboardingForm">
+        <input type="text" id="studentNameInput" placeholder="Enter your Name" required />
+        <input type="number" id="studentAgeInput" placeholder="Enter your Age" min="12" max="40" required />
+        <button type="submit" id="enterAppBtn">Enter Mentor Workspace →</button>
+      </form>
+    </div>
+
+    <blockquote class="quote q-bottom-left">“If you can run, run; can't run then walk; can't walk then roll; can't roll then crawl.”</blockquote>
+    <blockquote class="quote q-bottom-right">“The universe is forming and destroying just for your single breath — so value it.”</blockquote>
   </div>
-  
-  <p class="sub">Powered by FastAPI + Groq LLM Inference</p>
 
-  <!-- ADD THIS STAGE SELECTOR ABOVE TEXTAREA -->
-  <select id="stageSelect" style="width: 100%; padding: 10px; margin-bottom: 12px; border-radius: 8px; background: #1e293b; color: #f8fafc; border: 1px solid #334155;">
-    <option value="Class 9-10 (Foundation)">Class 9–10 (Foundation)</option>
-    <option value="1st Year Tier-2/3 CSE" selected>1st Year Tier-2/3 CSE</option>
-    <option value="2nd Year CSE (Off-Campus Prep)">2nd Year CSE (Off-Campus Prep)</option>
-    <option value="Final Year Placement Sprint">Final Year Placement Sprint</option>
-  </select>
+  <!-- Main Workspace (Hidden until Name & Age submitted) -->
+  <div id="appView" class="app-container" style="display: none;">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+      <div style="display: flex; align-items: center; gap: 14px;">
+        <img src="/static/logo.png" alt="Mentor Logo" style="width: 44px; height: 44px; border-radius: 8px; background: #1e293b; padding: 4px;" />
+        <div>
+          <h1 style="margin: 0;">Stage-Aware Student Mentor AI</h1>
+          <p id="welcomeBanner" class="sub" style="margin: 2px 0 0 0;">Powered by FastAPI + Groq LLM Inference</p>
+        </div>
+      </div>
+      <button type="button" id="editProfileBtn" style="margin-top: 0; padding: 6px 12px; font-size: 13px; background: #334155;">Edit Profile</button>
+    </div>
 
-  <textarea id="userInput" placeholder="Describe your current skills, confusion, or goal..."></textarea>
-  <button id="analyzeBtn" onclick="analyzeText()">Get Guidance & Smart Questions</button>
+    <select id="stageSelect" style="width: 100%; padding: 10px; margin-bottom: 12px; border-radius: 8px; background: #1e293b; color: #f8fafc; border: 1px solid #334155;">
+      <option value="Class 9-10 (Foundation)">Class 9–10 (Foundation)</option>
+      <option value="Class 11-12 (Board + Entrance Prep)">Class 11–12 (Board + Entrance Prep)</option>
+      <option value="Dropper (JEE/NEET/Entrance Repeater)">Dropper (JEE/NEET/Entrance Repeater)</option>
+      <option value="1st Year Tier-2/3 CSE" selected>1st Year Tier-2/3 CSE</option>
+      <option value="2nd Year CSE (Off-Campus Prep)">2nd Year CSE (Off-Campus Prep)</option>
+      <option value="Final Year Placement Sprint">Final Year Placement Sprint</option>
+    </select>
 
-  <!-- MOVED HERE: Keep outputBox OUTSIDE and ABOVE history-section -->
-  <div id="outputBox"></div>
+    <textarea id="userInput" placeholder="Describe your current skills, confusion, or goal..."></textarea>
+    <button id="analyzeBtn" onclick="analyzeText()">Get Guidance & Smart Questions</button>
 
-  <div id="history-section" style="margin-top: 2rem;">
-    <h3>Recent Guidance Logs</h3>
-    <div id="history-list"></div>
+    <div id="outputBox"></div>
+
+    <div id="history-section" style="margin-top: 2rem;">
+      <h3>Recent Guidance Logs</h3>
+      <div id="history-list"></div>
+    </div>
   </div>
 
   <script src="/static/index.js"></script>
 </body>
-
 </html>

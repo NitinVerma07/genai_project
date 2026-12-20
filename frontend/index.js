@@ -44,11 +44,45 @@ async function loadHistory() {
   }
 }
 
-window.addEventListener("DOMContentLoaded", loadHistory);
+function enterWorkspace(name, age) {
+  document.getElementById("landingView").style.display = "none";
+  document.getElementById("appView").style.display = "block";
+  document.getElementById("welcomeBanner").textContent = `Mentoring ${name} (Age ${age}) • FastAPI + Groq`;
+  loadHistory();
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  const savedName = localStorage.getItem("studentName");
+  const savedAge = localStorage.getItem("studentAge");
+
+  if (savedName && savedAge) {
+    enterWorkspace(savedName, savedAge);
+  }
+
+  document.getElementById("onboardingForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("studentNameInput").value.trim();
+    const age = document.getElementById("studentAgeInput").value.trim();
+    if (!name || !age) return;
+
+    localStorage.setItem("studentName", name);
+    localStorage.setItem("studentAge", age);
+    enterWorkspace(name, age);
+  });
+
+  document.getElementById("editProfileBtn").addEventListener("click", () => {
+    document.getElementById("studentNameInput").value = localStorage.getItem("studentName") || "";
+    document.getElementById("studentAgeInput").value = localStorage.getItem("studentAge") || "";
+    document.getElementById("appView").style.display = "none";
+    document.getElementById("landingView").style.display = "grid";
+  });
+});
 
 async function analyzeText() {
   const text = document.getElementById("userInput").value;
   const stage = document.getElementById("stageSelect").value;
+  const name = localStorage.getItem("studentName") || "Student";
+  const age = parseInt(localStorage.getItem("studentAge"), 10) || null;
   const btn = document.getElementById("analyzeBtn");
   const outputBox = document.getElementById("outputBox");
 
@@ -66,7 +100,7 @@ async function analyzeText() {
     const response = await fetch(`${API_BASE}/api/analyze`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: text, stage: stage })
+      body: JSON.stringify({ text: text, stage: stage, name: name, age: age })
     });
 
     const data = await response.json();
