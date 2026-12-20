@@ -1,48 +1,54 @@
-
 // Automatically works whether opened on port 8000 (FastAPI) OR port 5500 (Live Server)
 const API_BASE = window.location.port === "8000" ? "" : "http://127.0.0.1:8000";
+
 async function loadHistory() {
-const listEl = document.getElementById("history-list");
-listEl.innerHTML = "<p>Loading history...</p>";
+  const listEl = document.getElementById("history-list");
+  listEl.innerHTML = "<p>Loading history...</p>";
 
-try {
-const res = await fetch(`${API_BASE}/api/history`);
-if (!res.ok) throw new Error(`HTTP ${res.status}`);
-const data = await res.json();
-const rows = data.history;
-
-
-listEl.innerHTML = "";
-rows.forEach((row) => {
-  const card = document.createElement("div");
-  card.style.cssText = "border: 1px solid #333; padding: 12px; margin-bottom: 10px; border-radius: 8px;";
-
-  const title = document.createElement("strong");
-  title.textContent = `#${row.id} — ${row.input_text.slice(0, 60)}...`;
-
-  const body = document.createElement("p");
   try {
-    const parsed = JSON.parse(row.summary);
-    body.textContent = parsed.reality_check || row.summary;
-  } catch {
-    body.textContent = row.summary;
+    const res = await fetch(`${API_BASE}/api/history`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const rows = data.history;
+
+    listEl.innerHTML = "";
+    rows.forEach((row) => {
+      const card = document.createElement("div");
+      card.style.cssText = "border: 1px solid #333; padding: 12px; margin-bottom: 10px; border-radius: 8px;";
+
+      const title = document.createElement("strong");
+      title.textContent = `#${row.id} — ${row.input_text.slice(0, 60)}...`;
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.textContent = "Delete";
+      delBtn.style.cssText = "float: right; background: #dc2626; color: #fff; border: none; border-radius: 4px; padding: 2px 8px; cursor: pointer; font-size: 12px;";
+      delBtn.onclick = async () => {
+        const delRes = await fetch(`${API_BASE}/api/history/${row.id}`, { method: "DELETE" });
+        if (delRes.ok) await loadHistory();
+      };
+
+      const body = document.createElement("p");
+      try {
+        const parsed = JSON.parse(row.summary);
+        body.textContent = parsed.reality_check || row.summary;
+      } catch {
+        body.textContent = row.summary;
+      }
+
+      card.append(delBtn, title, body);
+      listEl.appendChild(card);
+    });
+  } catch (err) {
+    listEl.innerHTML = `<p style="color: #ff6b6b;">Failed to load history: ${err.message}</p>`;
   }
-
-
-  card.append(title, body);
-  listEl.appendChild(card);
-});
-} catch (err) {
-listEl.innerHTML = `<p style="color: #ff6b6b;">Failed to load history: ${err.message}</p>`;
 }
-}
+
 window.addEventListener("DOMContentLoaded", loadHistory);
-
-
 
 async function analyzeText() {
   const text = document.getElementById("userInput").value;
-  const stage = document.getElementById("stageSelect").value; // <-- ADDED: Read selected stage
+  const stage = document.getElementById("stageSelect").value;
   const btn = document.getElementById("analyzeBtn");
   const outputBox = document.getElementById("outputBox");
 
@@ -60,7 +66,7 @@ async function analyzeText() {
     const response = await fetch(`${API_BASE}/api/analyze`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: text, stage: stage }) // <-- UPDATED: Send stage + text
+      body: JSON.stringify({ text: text, stage: stage })
     });
 
     const data = await response.json();
@@ -69,7 +75,6 @@ async function analyzeText() {
       throw new Error(data.detail || "Server error occurred");
     }
 
-    // <-- UPDATED: Render the 4 structured guidance sections safely using DOM nodes
     const g = data.guidance;
     outputBox.innerHTML = "";
 
@@ -97,12 +102,23 @@ async function analyzeText() {
     };
 
     addSection("1. Reality Check", g.reality_check);
-    addSection("2. High-ROI Questions You Should Ask", g.questions_you_should_ask);
+    addSection("2. High-ROI Questions You Should Ask", g.questions_to_ask || g.questions_you_should_ask || []);
     addSection("3. Immediate Action Plan", g.action_plan);
     addSection("4. Safe Backup Paths", g.backup_paths);
 
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.textContent = "Copy Guidance";
+    copyBtn.style.cssText = "margin-top: 10px; padding: 6px 12px; background: #0284c7; color: #fff; border: none; border-radius: 6px; cursor: pointer;";
+    copyBtn.onclick = async () => {
+      await navigator.clipboard.writeText(outputBox.innerText.replace("Copy Guidance", "").trim());
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => (copyBtn.textContent = "Copy Guidance"), 1500);
+    };
+    outputBox.appendChild(copyBtn);
+
     outputBox.style.display = "block";
-    await loadHistory(); // <-- MOVED HERE: Refresh history only after POST succeeds!
+    await loadHistory();
   } catch (err) {
     outputBox.innerText = "Error: " + err.message;
     outputBox.classList.add("error");
@@ -112,4 +128,3 @@ async function analyzeText() {
     btn.innerText = "Get Guidance & Smart Questions";
   }
 }
-

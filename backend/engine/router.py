@@ -8,7 +8,8 @@ from .schemas import AnalyzeRequest
 
 router = APIRouter(prefix="/api")
 client = Groq(api_key=os.getenv("GROQ_API_KEY"))
- 
+
+
 @router.post("/analyze")
 async def analyze_text(payload: AnalyzeRequest):
     if not payload.text.strip():
@@ -16,20 +17,22 @@ async def analyze_text(payload: AnalyzeRequest):
 
     response = client.chat.completions.create(
         model="openai/gpt-oss-20b",
+        temperature=0.3,
         response_format={"type": "json_object"},
         messages=[
             {
                 "role": "system",
                 "content": (
                     "You are a blunt, ultra-precise Indian academic & career mentor. "
-                    "Keep every point under 18 words—zero fluff. Return ONLY valid JSON with exact keys: "
-                    "\"reality_check\" (string, 2 short sentences on current stage & Indian job/exam reality), "
-                    "\"questions_to_ask\" (array of 3 high-ROI questions the student doesn't know to ask yet), "
-                    "\"action_plan\" (array of 3 concrete immediate actions), "
-                    "\"backup_paths\" (array of 2 realistic fallback options for this stage)."
+                    "Keep every point under 18 words—zero fluff. "
+                    "Never suggest a lower-tier qualification (e.g., never suggest a diploma to a B.Tech/BE student). "
+                    "Return ONLY valid JSON with exact non-empty keys: "
+                    '"reality_check" (string, 2 short sentences on current stage & Indian job/exam reality), '
+                    '"questions_to_ask" (array of 3 high-ROI questions the student doesn\'t know to ask yet), '
+                    '"action_plan" (array of 3 concrete immediate actions), '
+                    '"backup_paths" (array of 2 realistic lateral/upward fallback options for this stage).'
                 ),
             },
-            # <-- UPDATED: Pass student stage + query instead of summarize prompt
             {
                 "role": "user",
                 "content": f"Student Stage: {payload.stage}\nStudent Query/Details: {payload.text}",
@@ -37,20 +40,26 @@ async def analyze_text(payload: AnalyzeRequest):
         ],
     )
     summary_text = response.choices[0].message.content
-    structured = json.loads(summary_text)  # <-- ADDED: Parse JSON string into Python dict
+    structured = json.loads(summary_text)
 
-    tagged_input = f"[{payload.stage}] {payload.text}"  # <-- MOVED ABOVE cur.execute()
+    tagged_input = f"[{payload.stage}] {payload.text}"
 
     with get_db_connection() as conn:
         with conn.cursor() as cur:
             cur.execute(
                 "INSERT INTO history (input_text, summary) VALUES (%s, %s) RETURNING id;",
-                (tagged_input, summary_text),  # <-- UPDATED: Save tagged_input
+                (tagged_input, summary_text),
             )
             new_id = cur.fetchone()["id"]
         conn.commit()
 
-    return {"success": True, "id": new_id, "summary": summary_text, "guidance": structured}  # <-- UPDATED
+    return {
+        "success": True,
+        "id": new_id,
+        "summary": summary_text,
+        "guidance": structured,
+    }
+
 
 @router.get("/history")
 async def get_history():
@@ -61,3 +70,17 @@ async def get_history():
             )
             rows = cur.fetchall()
     return {"success": True, "history": rows}
+
+
+@router.delete("/history/{item_id}")
+async def delete_history_item(item_id: int):
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "DELETE FROM history WHERE id = %s RETURNING id;", (item_id,)
+            )
+            deleted = cur.fetchone()
+        conn.commit()
+    if not deleted:
+        raise HTTPException(status_code=404, detail="History item not found")
+    return {"success": True, "deleted_id": deleted["id"]}
