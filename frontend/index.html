@@ -3,67 +3,461 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" type="image/png" href="/static/logo.png" />
-  <title>NVs QNA</title>
-  <link rel="stylesheet" href="/static/index.css?v=2" />
-
+  <meta name="description" content="Stage-Aware Student Mentor AI — practical, zero-fluff mentorship for Indian students across Class 9-10, Class 11-12, Droppers, and Tier-2/3 CSE." />
+  <title>Stage-Aware Student Mentor AI</title>
+  <link rel="icon" type="image/png" href="/static/assets/logo.png" />
+  <link rel="stylesheet" href="/static/css/base.css" />
+  <link rel="stylesheet" href="/static/css/landing.css" />
+  <link rel="stylesheet" href="/static/css/workspace.css" />
 </head>
 <body>
-  <!-- Landing Page -->
-  <div id="landingView" class="landing-grid">
-    <blockquote class="quote q-top-left">“You have come this far to not only come this far.”</blockquote>
-    <blockquote class="quote q-top-center">“Don't stop until you make it.”</blockquote>
-    <blockquote class="quote q-top-right">“You are not a failure, just facing a lack of guidance — come with me.”</blockquote>
+  <!-- Global Toast Container (populated safely via .textContent) -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-    <div class="onboarding-card">
-      <img src="/static/logo.png" alt="Mentor Logo" class="landing-logo" />
-      <h2>Stage-Aware Student Mentor AI</h2>
-      <p class="sub">Blunt, stage-specific roadmaps tailored to where you stand.</p>
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: LANDING / 3-MODE ENTRY GATE (#landingView)                    -->
+  <!-- ===================================================================== -->
+  <section id="landingView" class="view landing-view" aria-label="Welcome and Sign In">
+    <div class="landing-shell">
+      <!-- Top Perimeter Row (Quotes 1, 2, 3) -->
+      <header class="perimeter-row perimeter-top" aria-label="Motivational Quotes">
+        <figure class="quote-chip quote-pos-1">
+          <blockquote class="quote-text">"Small daily consistency beats panic-driven brilliance every single exam season."</blockquote>
+          <figcaption class="quote-source">Daily Anchor</figcaption>
+        </figure>
+        <figure class="quote-chip quote-pos-2">
+          <blockquote class="quote-text">"Don't ask whether you're the smartest in the room. Ask whether your process works every Monday."</blockquote>
+          <figcaption class="quote-source">Mentor Principle</figcaption>
+        </figure>
+        <figure class="quote-chip quote-pos-3">
+          <blockquote class="quote-text">"A sharp backup plan is not weakness — it removes fear so your Plan A can breathe."</blockquote>
+          <figcaption class="quote-source">Clarity Rule</figcaption>
+        </figure>
+      </header>
 
-      <form id="onboardingForm">
-        <input type="text" id="studentNameInput" placeholder="Enter your Name" required />
-        <input type="number" id="studentAgeInput" placeholder="Enter your Age" min="12" max="40" required />
-        <button type="submit" id="enterAppBtn">Enter Mentor Workspace →</button>
-      </form>
+      <!-- Middle 3-Column Row: Left Hero | 3-Tab Entry Card | Right Hero -->
+      <main class="landing-middle">
+        <aside id="landingHeroLeft" class="landing-hero-slot" aria-label="Inspirational Mentor Left"></aside>
+
+        <section class="entry-card" aria-labelledby="landingTitle">
+          <div class="brand-lockup">
+            <img
+              src="/static/assets/logo.png"
+              alt="Stage-Aware Student Mentor AI logo"
+              class="brand-logo"
+              width="52"
+              height="52"
+            />
+            <div>
+              <span class="brand-eyebrow">Built for Indian Students</span>
+              <h1 id="landingTitle" class="brand-title">Stage-Aware Mentor AI</h1>
+            </div>
+          </div>
+
+          <p class="entry-subtitle">
+            Honest, stage-calibrated roadmaps for Class 9–10, Class 11–12, Droppers, and Tier-2/3 CSE students.
+          </p>
+
+          <!-- 3-Mode Entry Tabs -->
+          <div class="entry-tabs" role="tablist" aria-label="Entry Mode">
+            <button
+              type="button"
+              class="entry-tab is-active"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panelGuest"
+              id="tabGuest"
+              data-auth-tab="guest"
+            >
+              Guest Trial
+            </button>
+            <button
+              type="button"
+              class="entry-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panelAccount"
+              id="tabAccount"
+              data-auth-tab="account"
+            >
+              Account
+            </button>
+            <button
+              type="button"
+              class="entry-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panelGoogle"
+              id="tabGoogle"
+              data-auth-tab="google"
+            >
+              Google
+            </button>
+          </div>
+
+          <!-- Inline Auth Error / Notice Box -->
+          <div id="authFeedback" class="feedback-banner is-hidden" role="alert"></div>
+
+          <!-- Mode A: Quick Guest Trial (Single Tab Session -> sessionStorage) -->
+          <div id="panelGuest" class="entry-panel is-active" role="tabpanel" aria-labelledby="tabGuest">
+            <form id="guestForm" class="auth-form" novalidate>
+              <div class="field-group">
+                <label for="guestName" class="field-label">Your Name</label>
+                <input
+                  id="guestName"
+                  name="name"
+                  type="text"
+                  class="field-input"
+                  placeholder="e.g., Aarav Sharma"
+                  autocomplete="given-name"
+                  minlength="2"
+                  maxlength="120"
+                  required
+                />
+              </div>
+              <div class="field-group">
+                <label for="guestAge" class="field-label">Age</label>
+                <input
+                  id="guestAge"
+                  name="age"
+                  type="number"
+                  class="field-input"
+                  placeholder="e.g., 17"
+                  min="10"
+                  max="80"
+                  required
+                />
+              </div>
+              <button type="submit" id="guestSubmitBtn" class="btn btn-primary btn-block">
+                Start Guest Trial →
+              </button>
+              <p class="form-hint">
+                Stored only in this browser tab (<code>sessionStorage</code>) — automatically cleared when you close the tab.
+              </p>
+            </form>
+          </div>
+
+          <!-- Mode B: Username/Password Account (Persists in PostgreSQL -> localStorage) -->
+          <div id="panelAccount" class="entry-panel" role="tabpanel" aria-labelledby="tabAccount">
+            <div class="sub-toggle" role="group" aria-label="Sign in or Register">
+              <button type="button" id="accountModeLogin" class="sub-toggle-btn is-active" data-account-mode="login">
+                Sign In
+              </button>
+              <button type="button" id="accountModeRegister" class="sub-toggle-btn" data-account-mode="register">
+                Create Account
+              </button>
+            </div>
+
+            <form id="accountForm" class="auth-form" novalidate>
+              <div class="field-group">
+                <label for="accountUsername" class="field-label">Username</label>
+                <input
+                  id="accountUsername"
+                  name="username"
+                  type="text"
+                  class="field-input"
+                  placeholder="letters, numbers, _ . -"
+                  autocomplete="username"
+                  minlength="3"
+                  maxlength="32"
+                  required
+                />
+              </div>
+              <div class="field-group">
+                <label for="accountPassword" class="field-label">Password</label>
+                <input
+                  id="accountPassword"
+                  name="password"
+                  type="password"
+                  class="field-input"
+                  placeholder="Minimum 6 characters"
+                  autocomplete="current-password"
+                  minlength="6"
+                  maxlength="72"
+                  required
+                />
+              </div>
+
+              <div id="registerExtraFields" class="register-extras is-hidden">
+                <div class="field-row">
+                  <div class="field-group">
+                    <label for="registerName" class="field-label">Full Name</label>
+                    <input
+                      id="registerName"
+                      name="name"
+                      type="text"
+                      class="field-input"
+                      placeholder="e.g., Priya Verma"
+                      autocomplete="name"
+                      maxlength="120"
+                    />
+                  </div>
+                  <div class="field-group field-age">
+                    <label for="registerAge" class="field-label">Age</label>
+                    <input
+                      id="registerAge"
+                      name="age"
+                      type="number"
+                      class="field-input"
+                      placeholder="19"
+                      min="10"
+                      max="80"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" id="accountSubmitBtn" class="btn btn-primary btn-block">
+                Sign In to Workspace →
+              </button>
+              <p class="form-hint">
+                History stays saved securely in PostgreSQL across sessions (JWT in <code>localStorage</code>).
+              </p>
+            </form>
+          </div>
+
+          <!-- Mode C: Google Identity Services -->
+          <div id="panelGoogle" class="entry-panel" role="tabpanel" aria-labelledby="tabGoogle">
+            <div class="google-panel">
+              <div class="field-group">
+                <label for="googleAge" class="field-label">Age (optional — helps tailor advice)</label>
+                <input
+                  id="googleAge"
+                  type="number"
+                  class="field-input"
+                  placeholder="e.g., 20"
+                  min="10"
+                  max="80"
+                />
+              </div>
+              <div id="googleButtonMount" class="google-btn-mount"></div>
+              <div id="googleSetupNotice" class="setup-notice is-hidden"></div>
+              <p class="form-hint">
+                Uses official Google Identity Services ID-token verification on the backend.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <aside id="landingHeroRight" class="landing-hero-slot" aria-label="Inspirational Mentor Right"></aside>
+      </main>
+
+      <!-- Bottom Perimeter Row (Quotes 4, 5) -->
+      <footer class="perimeter-row perimeter-bottom" aria-label="Motivational Quotes">
+        <figure class="quote-chip quote-pos-4">
+          <blockquote class="quote-text">"One deployed project that solves a real problem outranks ten half-watched playlists."</blockquote>
+          <figcaption class="quote-source">Tier-2/3 CSE Reality</figcaption>
+        </figure>
+        <figure class="quote-chip quote-pos-5">
+          <blockquote class="quote-text">"Pressure drops the moment you turn vague anxiety into this week's three measurable tasks."</blockquote>
+          <figcaption class="quote-source">Execution Rule</figcaption>
+        </figure>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SHARED APP TOP NAVBAR (Visible in #workspaceView & #historyView)      -->
+  <!-- ===================================================================== -->
+  <header id="appNavbar" class="app-navbar is-hidden">
+    <div class="nav-left">
+      <button type="button" id="navBrandBtn" class="nav-brand-btn" aria-label="Go to Workspace">
+        <img src="/static/assets/logo.png" alt="" class="nav-logo" width="32" height="32" />
+        <span class="nav-brand-name">Stage-Aware Mentor AI</span>
+      </button>
     </div>
 
-    <blockquote class="quote q-bottom-left">“If you can run, run; can't run then walk; can't walk then roll; can't roll then crawl.”</blockquote>
-    <blockquote class="quote q-bottom-right">“The universe is forming and destroying just for your single breath — so value it.”</blockquote>
-  </div>
+    <nav class="nav-center" aria-label="Workspace Navigation">
+      <button type="button" id="navNewDoubtBtn" class="btn btn-primary btn-sm">
+        + New Doubt
+      </button>
+      <button type="button" id="navHistoryBtn" class="btn btn-ghost btn-sm">
+        History
+      </button>
+    </nav>
 
-  <!-- Main Workspace (Hidden until Name & Age submitted) -->
-  <div id="appView" class="app-container" style="display: none;">
-    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
-      <div style="display: flex; align-items: center; gap: 14px;">
-        <img src="/static/logo.png" alt="Mentor Logo" style="width: 44px; height: 44px; border-radius: 8px; background: #1e293b; padding: 4px;" />
+    <div class="nav-right">
+      <div id="userBadge" class="user-badge">
+        <span id="userBadgeName" class="user-badge-name">Student</span>
+        <span id="userBadgeTag" class="user-badge-tag">Account</span>
+      </div>
+      <button type="button" id="logoutBtn" class="btn btn-outline btn-sm">
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: DISTRACTION-FREE MENTORSHIP WORKSPACE (#workspaceView)        -->
+  <!-- ===================================================================== -->
+  <section id="workspaceView" class="view workspace-view is-hidden" aria-label="Mentorship Workspace">
+    <div class="workspace-grid">
+      <!-- Main Chat & Composer Column -->
+      <main class="workspace-main">
+        <!-- State A: New Doubt Composer -->
+        <div id="composerSection" class="composer-card">
+          <div class="composer-header">
+            <span class="section-eyebrow">New Mentorship Session</span>
+            <h2 class="composer-title">Tell me where you are stuck. I'll give you the honest roadmap.</h2>
+            <p class="composer-subtitle">
+              Pick your current academic stage and write your real dilemma — no sugarcoating, no generic templates.
+            </p>
+          </div>
+
+          <form id="newSessionForm" class="composer-form" novalidate>
+            <div class="field-group">
+              <span class="field-label">1. Select Your Stage</span>
+              <div id="stageChipGroup" class="stage-chip-group" role="radiogroup" aria-label="Academic Stage"></div>
+            </div>
+
+            <div class="field-group">
+              <label for="doubtInput" class="field-label">2. What is your exact doubt or dilemma?</label>
+              <textarea
+                id="doubtInput"
+                class="field-textarea"
+                rows="4"
+                minlength="10"
+                maxlength="2000"
+                placeholder="Example: I'm in 2nd year Tier-3 CSE with zero projects, 6.9 CGPA, and confused between DSA, web dev, and AI. How do I fix the next 6 months?"
+                required
+              ></textarea>
+              <div class="textarea-meta">
+                <span>Tip: Press <code>Ctrl + Enter</code> to submit</span>
+                <span id="doubtCharCount">0 / 2000</span>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="goalContextInput" class="field-label">3. Current constraint or goal (optional)</label>
+              <input
+                id="goalContextInput"
+                type="text"
+                class="field-input"
+                maxlength="500"
+                placeholder="e.g., 2.5 hrs/day free after college, family expects campus placement by final year"
+              />
+            </div>
+
+            <div id="composerError" class="feedback-banner is-hidden" role="alert"></div>
+
+            <div class="composer-actions">
+              <button type="submit" id="startSessionBtn" class="btn btn-primary btn-lg">
+                Get 4-Part Mentor Roadmap →
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- State B: Active Multi-Turn Session Thread -->
+        <div id="threadSection" class="thread-section is-hidden">
+          <div class="thread-header">
+            <div class="thread-header-meta">
+              <span id="activeStageBadge" class="stage-badge">Stage</span>
+              <h2 id="activeSessionTitle" class="thread-title">Session</h2>
+            </div>
+            <div class="thread-header-actions">
+              <button type="button" id="copyGuidanceBtn" class="btn btn-outline btn-sm">
+                Copy Guidance
+              </button>
+            </div>
+          </div>
+
+          <div id="chatThread" class="chat-thread" aria-live="polite"></div>
+
+          <div id="typingIndicator" class="typing-indicator is-hidden" aria-live="polite">
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+            <span class="typing-label">Mentor is thinking through your stage trade-offs...</span>
+          </div>
+
+          <form id="followUpForm" class="followup-bar" novalidate>
+            <label for="followUpInput" class="sr-only">Ask a follow-up question</label>
+            <input
+              id="followUpInput"
+              type="text"
+              class="field-input followup-input"
+              maxlength="1500"
+              placeholder="Ask a sharp follow-up question inside this session..."
+              required
+            />
+            <button type="submit" id="followUpSendBtn" class="btn btn-primary">
+              Ask →
+            </button>
+          </form>
+        </div>
+      </main>
+
+      <!-- Right Sidebar: Rotating Hero Spotlight (12s auto-rotation) -->
+      <aside class="workspace-sidebar" aria-label="Dynamic Inspiration Spotlight">
+        <div class="spotlight-shell">
+          <div class="spotlight-topbar">
+            <span class="spotlight-label">Grit Spotlight</span>
+            <div class="spotlight-controls">
+              <button type="button" id="spotlightPrevBtn" class="icon-btn" aria-label="Previous personality">‹</button>
+              <button type="button" id="spotlightNextBtn" class="icon-btn" aria-label="Next personality">›</button>
+            </div>
+          </div>
+
+          <div id="workspaceSpotlightCard" class="spotlight-card-mount"></div>
+
+          <div class="spotlight-footer">
+            <div id="spotlightDots" class="spotlight-dots" role="tablist" aria-label="Spotlight slides"></div>
+            <div class="spotlight-progress-track" aria-hidden="true">
+              <div id="spotlightProgressFill" class="spotlight-progress-fill"></div>
+            </div>
+            <span class="spotlight-timer-note">Auto-rotates every 12s</span>
+          </div>
+        </div>
+
+        <div class="sidebar-tip-card">
+          <h3 class="sidebar-tip-title">How to get maximum ROI</h3>
+          <ul class="sidebar-tip-list">
+            <li>Read the Reality Check first — don't skip the uncomfortable diagnosis.</li>
+            <li>Click any High-ROI Question pill to push deeper inside this thread.</li>
+            <li>Revisit old plans anytime from the dedicated History tab.</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: SEPARATE DEDICATED HISTORY VIEW (#historyView)                -->
+  <!-- ===================================================================== -->
+  <section id="historyView" class="view history-view is-hidden" aria-label="Session History">
+    <div class="history-shell">
+      <div class="history-header">
         <div>
-          <h1 style="margin: 0;">Stage-Aware Student Mentor AI</h1>
-          <p id="welcomeBanner" class="sub" style="margin: 2px 0 0 0;">Powered by FastAPI + Groq LLM Inference</p>
+          <span class="section-eyebrow">Your Mentorship Archive</span>
+          <h2 class="history-title">Past Doubt Sessions</h2>
+          <p id="historyPersistenceNote" class="history-subtitle">
+            Only sessions belonging to your account are shown here.
+          </p>
+        </div>
+        <div class="history-actions">
+          <button type="button" id="historyBackBtn" class="btn btn-outline btn-sm">
+            ← Back to Workspace
+          </button>
+          <button type="button" id="historyNewBtn" class="btn btn-primary btn-sm">
+            + New Doubt
+          </button>
         </div>
       </div>
-      <button type="button" id="editProfileBtn" style="margin-top: 0; padding: 6px 12px; font-size: 13px; background: #334155;">Edit Profile</button>
+
+      <div class="history-toolbar">
+        <label for="historyStageFilter" class="sr-only">Filter by academic stage</label>
+        <select id="historyStageFilter" class="field-input history-select">
+          <option value="all">All Stages</option>
+        </select>
+        <span id="historyCountLabel" class="history-count">0 sessions</span>
+      </div>
+
+      <div id="historyFeedback" class="feedback-banner is-hidden" role="alert"></div>
+      <div id="historyList" class="history-list"></div>
     </div>
+  </section>
 
-    <select id="stageSelect" style="width: 100%; padding: 10px; margin-bottom: 12px; border-radius: 8px; background: #1e293b; color: #f8fafc; border: 1px solid #334155;">
-      <option value="Class 9-10 (Foundation)">Class 9–10 (Foundation)</option>
-      <option value="Class 11-12 (Board + Entrance Prep)">Class 11–12 (Board + Entrance Prep)</option>
-      <option value="Dropper (JEE/NEET/Entrance Repeater)">Dropper (JEE/NEET/Entrance Repeater)</option>
-      <option value="1st Year Tier-2/3 CSE" selected>1st Year Tier-2/3 CSE</option>
-      <option value="2nd Year CSE (Off-Campus Prep)">2nd Year CSE (Off-Campus Prep)</option>
-      <option value="Final Year Placement Sprint">Final Year Placement Sprint</option>
-    </select>
-
-    <textarea id="userInput" placeholder="Describe your current skills, confusion, or goal..."></textarea>
-    <button id="analyzeBtn" onclick="analyzeText()">Get Guidance & Smart Questions</button>
-
-    <div id="outputBox"></div>
-
-    <div id="history-section" style="margin-top: 2rem;">
-      <h3>Recent Guidance Logs</h3>
-      <div id="history-list"></div>
-    </div>
-  </div>
-
-  <script src="/static/index.js"></script>
+  <script type="module" src="/static/js/main.js"></script>
 </body>
 </html>
